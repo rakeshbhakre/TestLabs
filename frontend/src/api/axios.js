@@ -1,20 +1,16 @@
 import axios from 'axios'
 
 // Determine base URL
-// In development: use empty string to leverage Vite proxy (which rewrites /api/* to backend)
-// In production: use VITE_API_URL or default to http://localhost:5000
+// - Same-origin ('') is the recommended production setup: the Express server serves the
+//   built frontend and the API from the same host, so no CORS or absolute URL is needed.
+// - In development, an empty string also works via the Vite proxy (/api/* -> backend).
+// - Set VITE_API_URL only when the API is hosted on a different origin.
 const getBaseURL = () => {
-  // If VITE_API_URL is explicitly set, use it
   if (import.meta.env.VITE_API_URL) {
     return import.meta.env.VITE_API_URL
   }
-  // In development, use empty string to use Vite proxy
-  // The proxy will handle /api/* requests and forward to backend
-  if (import.meta.env.DEV) {
-    return ''
-  }
-  // Production fallback
-  return 'http://localhost:5000'
+  // Same origin for both dev (Vite proxy) and prod (Express static + /api)
+  return ''
 }
 
 const baseURL = getBaseURL()

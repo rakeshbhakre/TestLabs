@@ -1,4 +1,5 @@
 import { ApiError } from "../utils/ApiError.js";
+import { hashPassword } from "../utils/password.js";
 import Project from "../models/Project.js";
 import User from "../models/User.js";
 
@@ -9,7 +10,7 @@ async function getDefaultUser() {
     user = await User.create({
       name: "Demo User",
       email: "demo@testlabs.com",
-      passwordHash: "demo", // In production, this should be hashed
+      passwordHash: hashPassword(process.env.DEMO_USER_PASSWORD || "demo"),
       role: "user",
     });
   }

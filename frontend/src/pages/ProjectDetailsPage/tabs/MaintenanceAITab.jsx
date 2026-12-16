@@ -9,16 +9,20 @@ import {
   Tabs,
   Tab,
   Alert,
+  Slider,
+  Divider,
 } from '@mui/material'
 import {
   Send,
   Psychology,
+  Thermostat,
+  Opacity,
+  Vibration,
+  Construction,
 } from '@mui/icons-material'
 import { useSnackbar } from 'notistack'
 import { streamSensorData, predictMaintenance } from '../../../api/endpoints'
 import useProjectStore from '../../../store/useProjectStore'
-import HealthGauge from '../../../components/Common/HealthGauge'
-import SensorHistoryChart from '../../../components/Charts/SensorHistoryChart'
 
 // PIM Components
 import usePIMStore from '/src/store/pimStore'
@@ -165,12 +169,22 @@ export default function MaintenanceAITab({ project }) {
           <Card>
             <CardContent>
               <Tabs value={activeTab} onChange={handleTabChange} sx={{ mb: 2 }}>
+                <Tab label="Overview" value="overview" />
                 <Tab label="Alerts" value="alerts" />
                 <Tab label="Maintenance" value="maintenance" />
               </Tabs>
 
               <Box sx={{ mt: 2 }}>
-                {activeTab === 'overview' && <GeometryPanel />}
+                {activeTab === 'overview' && (
+                  <Grid container spacing={2}>
+                    <Grid item xs={12}>
+                      <GeometryPanel />
+                    </Grid>
+                    <Grid item xs={12}>
+                      <CostEstimation />
+                    </Grid>
+                  </Grid>
+                )}
                 {activeTab === 'alerts' && <AlertsCenter />}
                 {activeTab === 'maintenance' && <MaintenancePlanner />}
               </Box>
@@ -191,9 +205,127 @@ export default function MaintenanceAITab({ project }) {
             <ReportGenerator />
           </Box>
 
-          {/* Legacy Sensor Controls */}
+          {/* Live Sensor Feed — stream readings to backend & run AI prediction */}
           <Card>
-            
+            <CardContent>
+              <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
+                <Typography variant="h6">Live Sensor Feed</Typography>
+                <Typography
+                  variant="caption"
+                  sx={{ bgcolor: 'success.main', color: 'white', px: 1, py: 0.5, borderRadius: 1 }}
+                >
+                  Backend Stream
+                </Typography>
+              </Box>
+
+              <Typography variant="body2" color="text.secondary" mb={2}>
+                Push simulated IoT readings to the maintenance pipeline and run the failure-risk
+                prediction.
+              </Typography>
+
+              <Box mb={2}>
+                <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+                  <Thermostat fontSize="small" color="warning" />
+                  <Typography variant="body2">Temperature</Typography>
+                  <Typography variant="body2" fontWeight={600} ml="auto">
+                    {sensorValues.tempC} °C
+                  </Typography>
+                </Box>
+                <Slider
+                  value={sensorValues.tempC}
+                  onChange={(_, v) => setSensorValues((s) => ({ ...s, tempC: v }))}
+                  min={-10}
+                  max={60}
+                  step={1}
+                  size="small"
+                  color="warning"
+                />
+              </Box>
+
+              <Box mb={2}>
+                <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+                  <Opacity fontSize="small" color="info" />
+                  <Typography variant="body2">Humidity</Typography>
+                  <Typography variant="body2" fontWeight={600} ml="auto">
+                    {sensorValues.humidity} %
+                  </Typography>
+                </Box>
+                <Slider
+                  value={sensorValues.humidity}
+                  onChange={(_, v) => setSensorValues((s) => ({ ...s, humidity: v }))}
+                  min={0}
+                  max={100}
+                  step={1}
+                  size="small"
+                  color="info"
+                />
+              </Box>
+
+              <Box mb={2}>
+                <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+                  <Vibration fontSize="small" color="success" />
+                  <Typography variant="body2">Vibration</Typography>
+                  <Typography variant="body2" fontWeight={600} ml="auto">
+                    {sensorValues.vibration.toFixed(2)}
+                  </Typography>
+                </Box>
+                <Slider
+                  value={sensorValues.vibration}
+                  onChange={(_, v) => setSensorValues((s) => ({ ...s, vibration: v }))}
+                  min={0}
+                  max={1.2}
+                  step={0.01}
+                  size="small"
+                  color="success"
+                />
+              </Box>
+
+              <Box mb={2}>
+                <Box display="flex" alignItems="center" gap={1} mb={0.5}>
+                  <Construction fontSize="small" color="error" />
+                  <Typography variant="body2">Crack Score</Typography>
+                  <Typography variant="body2" fontWeight={600} ml="auto">
+                    {sensorValues.crackScore.toFixed(2)}
+                  </Typography>
+                </Box>
+                <Slider
+                  value={sensorValues.crackScore}
+                  onChange={(_, v) => setSensorValues((s) => ({ ...s, crackScore: v }))}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  size="small"
+                  color="error"
+                />
+              </Box>
+
+              <Divider sx={{ my: 2 }} />
+
+              <Grid container spacing={1}>
+                <Grid item xs={12}>
+                  <Button
+                    fullWidth
+                    variant="contained"
+                    startIcon={<Send />}
+                    onClick={handleSendReading}
+                    disabled={sending || !project?.assetModelId}
+                  >
+                    {sending ? 'Sending…' : 'Send Reading'}
+                  </Button>
+                </Grid>
+                <Grid item xs={12}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    startIcon={<Psychology />}
+                    onClick={handlePredict}
+                    disabled={predicting || !project?.assetModelId}
+                  >
+                    {predicting ? 'Predicting…' : 'Run AI Prediction'}
+                  </Button>
+                </Grid>
+              </Grid>
+            </CardContent>
           </Card>
         </Grid>
       </Grid>

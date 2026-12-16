@@ -25,9 +25,14 @@ export function computeEstimate(boq, rateCard) {
   const daysPaint = Math.ceil((boq.paintLitres * 100) / (painters * 400));
   const durationDays = daysBrick + daysPaint + 20; // +20 days for foundations+finishing
 
+  const startDate = new Date();
+  const endDate = new Date(startDate.getTime() + durationDays * 24 * 60 * 60 * 1000);
+
   const timeline = {
     durationDays,
     workersRecommended: masons + painters + 6,
+    startDate,
+    endDate,
     breakdown: [
       { task: "Brickwork", days: daysBrick, workers: masons },
       { task: "Painting", days: daysPaint, workers: painters },
